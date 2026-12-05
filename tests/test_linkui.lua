@@ -107,4 +107,13 @@ check(entered == 'Abaaa' and not input:active(), 'enter finishes')
 input:start('x'); input:key(1, true)
 check(not input:active() and entered == 'Abaaa', 'esc cancels')
 
+-- opacity
+local op = ui.window{pos = {x = 0, y = 0}, width = 10, height = 10, opacity = function() return 0.5 end}
+local ow = op:add('a', 0, 0, 10, 10, {color = {200, 1, 2, 3}, kind = 'k'})
+op:set_color(ow, {100, 1, 2, 3})
+check(ow.box._alpha == 50 and ow.kind == 'k', 'opacity scales box alpha; kind kept')
+local in2 = ui.text_input{}
+in2:start(''); in2:key(41, true); in2:key(79, true)
+check(in2.text == '`1', 'backtick and number pad keys')
+
 print(fails == 0 and 'ALL PASS' or (fails .. ' FAILED'))
