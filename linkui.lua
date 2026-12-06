@@ -29,7 +29,7 @@ Quick start:
 local texts = require('texts')
 local images = require('images')
 
-local ui = {VERSION = '1.1.0'}
+local ui = {VERSION = '1.2.0'}
 
 --------------------------------------------------------------------------------------------------
 -- Colors: {alpha, red, green, blue}
@@ -319,9 +319,11 @@ function Window:mouse(kind, x, y, delta)
 		local w = self:inside(x, y) and self:widget_at(x, y)
 		local id = w and w.id or nil
 		if id ~= self.hovered then
+			local old = self.hovered
 			self.hovered = id
-			if self.o.on_hover then self.o.on_hover(id) end
-			redraw(self)
+			if self.o.on_hover then self.o.on_hover(id, old) end
+			-- Optional: redraw_on_hover(new_id, old_id) returns false to skip a costly redraw
+			if not self.o.redraw_on_hover or self.o.redraw_on_hover(id, old) then redraw(self) end
 		end
 		return false
 	end

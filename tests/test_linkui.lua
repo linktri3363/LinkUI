@@ -116,4 +116,12 @@ local in2 = ui.text_input{}
 in2:start(''); in2:key(41, true); in2:key(79, true)
 check(in2.text == '`1', 'backtick and number pad keys')
 
+-- redraw_on_hover filter
+local rd = 0
+local hw = ui.window{pos = {x = 0, y = 0}, width = 100, height = 100, render = function() rd = rd + 1 end,
+  redraw_on_hover = function(new, old) return (new or old) == 'job1' end}
+hw:add('job1', 0, 0, 10, 10, {on_click = function() end}); hw:add('other', 20, 0, 10, 10, {on_click = function() end})
+hw:open(); hw:mouse(0, 25, 5); hw:mouse(0, 5, 5); hw:mouse(0, 50, 50)
+check(rd == 2 and hw.hovered == nil, 'redraw_on_hover skips redraws it does not need')
+
 print(fails == 0 and 'ALL PASS' or (fails .. ' FAILED'))
