@@ -80,7 +80,7 @@ otb:refresh()                                             -- on load/login and w
 if otb:mouse(kind, x, y, delta) then return true end      -- first in your mouse event
 ```
 
-A button dropped within 12 pixels of another's side snaps beside it (tops lined up, 4 pixels apart),
+A new button starts at the end of the row your other buttons are in (wherever you moved them), or at its default spot if it is the first. A button dropped within 12 pixels of another's side snaps beside it (tops lined up, 4 pixels apart),
 or above/below it (left edges lined up). Positions are shared through `addons/linkui_buttons.txt`.
 Default row, bottom-left above the compass: Hub x 110, EB2 160, SB 210, Trust 260, DI 310, Macro 360, BLU 410, Auto 460, Forge 510, SM 560, Warp 610.
 
