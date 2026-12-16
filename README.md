@@ -52,6 +52,7 @@ In your render function, set texts and colors, then call `win:apply_visibility()
 | `win:add(..., {center = true})` | Center the label in its box, both ways (measured once Windower has drawn it) |
 | `ui.BUTTON_W`, `ui.BUTTON_H` | The size every launcher button uses (46 x 20) |
 | `ui.dock.set / snap / read` | Launcher buttons from different addons snap together (see below) |
+| `ui.launcher{...}` | A ready-made One-Touch Button: click, drag, hover, snapping, shown only in game (see below) |
 
 ## Launcher buttons
 
@@ -66,9 +67,22 @@ p.x, p.y = ui.dock.snap('Hub', p.x, p.y, ui.BUTTON_W, ui.BUTTON_H) -- when a dra
 ui.dock.set('Hub')                                                 -- hidden, logout, unload
 ```
 
+The easy way is `ui.launcher`, which does all of that for you:
+
+```lua
+local otb = ui.launcher{
+	name = 'Forge', label = 'Forge', default_x = 510,
+	pos = function() return settings.ui.button end, set_pos = function(p) settings.ui.button = p end,
+	enabled = function() return settings.ui.show_button ~= false end,
+	on_click = function() UI.toggle() end, save = function() settings:save() end,
+}
+otb:refresh()                                             -- on load/login and when the setting changes
+if otb:mouse(kind, x, y, delta) then return true end      -- first in your mouse event
+```
+
 A button dropped within 12 pixels of another's side snaps beside it (tops lined up, 4 pixels apart),
 or above/below it (left edges lined up). Positions are shared through `addons/linkui_buttons.txt`.
-Default row, bottom-left above the compass: Hub x 110, EB2 160, SB 210, Trust 260, DI 310.
+Default row, bottom-left above the compass: Hub x 110, EB2 160, SB 210, Trust 260, DI 310, Macro 360, BLU 410, Auto 460, Forge 510.
 
 ## Tests
 

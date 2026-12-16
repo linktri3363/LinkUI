@@ -19,7 +19,7 @@ local ui = require('linkui')
 local fails = 0
 local function check(cond, what, x) if not cond then fails = fails + 1; print('FAIL: ' .. what .. (x and ('  [' .. tostring(x) .. ']') or '')) else print('ok   ' .. what) end end
 
-check(ui.VERSION == '1.3.0', 'version')
+check(ui.VERSION == '1.4.0', 'version')
 check(ui.BUTTON_W == 46 and ui.BUTTON_H == 20, 'shared button size 46x20')
 -- centered label
 local pos = {x = 200, y = 300}
@@ -83,4 +83,53 @@ check(x == 260 and y == 740, 'nearest: right of Trust', x .. ',' .. y)
 -- file is readable text
 local f = io.open('/tmp/dock/addons/linkui_buttons.txt'); local txt = f:read('*a'); f:close()
 check(txt:find('^%-%- LinkUI button dock') and txt:find('\nTrust 210 740 46 20\n'), 'file format')
+
+-- launcher (One-Touch Button)
+do
+  windower.ffxi = {get_info = function() return {logged_in = LOGGED ~= false} end}
+  windower.get_windower_settings = function() return {ui_y_res = 1080} end
+  os.remove('/tmp/dock/addons/linkui_buttons.txt')
+  local S = {show = true}
+  local clicks, saves = 0, 0
+  local otb = ui.launcher{name = 'Forge', label = 'Forge', default_x = 510,
+    pos = function() return S.button end, set_pos = function(p) S.button = p end,
+    enabled = function() return S.show end, on_click = function() clicks = clicks + 1 end,
+    save = function() saves = saves + 1 end}
+  otb:refresh()
+  check(otb:is_shown(), 'launcher shown when enabled and logged in')
+  check(S.button.x == 510 and S.button.y == 740, 'starts at default_x, 340 up', S.button.x .. ',' .. S.button.y)
+  local b = otb.win:get('b')
+  check(b.w == 46 and b.h == 20 and b.center and b.box._shown and b.label._shown, '46x20, centered, drawn')
+  check(b.label._text == ui.GOLD .. 'Forge', 'gold label')
+  local function dock() local f = io.open('/tmp/dock/addons/linkui_buttons.txt'); if not f then return '' end; local t = f:read('*a'); f:close(); return t end
+  check(dock():find('\nForge 510 740 46 20\n'), 'in the dock')
+  -- hover
+  otb:mouse(0, 520, 750); check(otb.hover and b.box._color[1] == ui.C.hover[2], 'hover highlight')
+  otb:mouse(0, 5, 5); check(not otb.hover and b.box._color[1] == ui.C.bar[2], 'hover off')
+  -- click
+  check(otb:mouse(1, 520, 750) == true and otb:mouse(2, 520, 750) == true, 'click swallowed')
+  check(clicks == 1 and S.button.x == 510, 'click runs on_click, button stays')
+  -- outside clicks pass through
+  check(otb:mouse(1, 5, 5) == false and otb:mouse(2, 5, 5) == false, 'clicks elsewhere pass through')
+  -- drag + snap next to another button
+  ui.dock.set('Macro', 360, 600, 46, 20)
+  otb:mouse(1, 520, 750); otb:mouse(0, 420 + 5, 605); otb:mouse(2, 420 + 5, 605)
+  check(S.button.x == 410 and S.button.y == 600 and clicks == 1, 'drag drops beside Macro (snapped)', S.button.x .. ',' .. S.button.y)
+  check(saves >= 1 and dock():find('\nForge 410 600 46 20\n'), 'saved and dock updated')
+  -- disable
+  S.show = false; otb:refresh()
+  check(not otb:is_shown() and not b.box._shown and not dock():find('\nForge '), 'disabled: hidden and out of the dock')
+  S.show = true; otb:refresh(); check(otb:is_shown() and dock():find('\nForge 410 600'), 'enabled again')
+  -- reset
+  otb:reset(); check(S.button.x == 510 and S.button.y == 740 and dock():find('\nForge 510 740'), 'reset to default')
+  -- logged out
+  LOGGED = false; otb:refresh(); check(not otb:is_shown(), 'hidden when logged out'); LOGGED = true
+  otb:refresh()
+  -- logout / unload events
+  events.logout(); check(not otb:is_shown() and not dock():find('\nForge '), 'logout hides it')
+  otb:refresh(); events.unload(); check(not dock():find('\nForge '), 'unload leaves the dock')
+  -- old -9999 sentinel position means "use default"
+  S.button = {x = -9999, y = -9999}; otb:refresh(); otb:hide(); otb:refresh()
+  check(S.button.x == 510, 'sentinel position -> default')
+end
 print(fails == 0 and 'ALL PASS' or (fails .. ' FAILED'))
