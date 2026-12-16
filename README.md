@@ -49,10 +49,30 @@ In your render function, set texts and colors, then call `win:apply_visibility()
 | `ui.palette{...}` | The shared colors plus your own |
 | `ui.wrap`, `ui.short`, `ui.pad`, `ui.chars` | Text fitting |
 | `ui.keyset_encode/decode` | Save a set of names (like closed groups) in Windower settings |
+| `win:add(..., {center = true})` | Center the label in its box, both ways (measured once Windower has drawn it) |
+| `ui.BUTTON_W`, `ui.BUTTON_H` | The size every launcher button uses (46 x 20) |
+| `ui.dock.set / snap / read` | Launcher buttons from different addons snap together (see below) |
+
+## Launcher buttons
+
+Hub, EB2, SB, Trust and DI each have a small button. To keep them matching: make it
+`ui.BUTTON_W` x `ui.BUTTON_H`, Consolas 10, `ui.C.bar` (hover `ui.C.hover`), gold text, `center = true`.
+
+So they can snap together, tell the dock where yours is, and ask it where to drop it after a drag:
+
+```lua
+ui.dock.set('Hub', p.x, p.y, ui.BUTTON_W, ui.BUTTON_H)            -- after building or moving it
+p.x, p.y = ui.dock.snap('Hub', p.x, p.y, ui.BUTTON_W, ui.BUTTON_H) -- when a drag ends
+ui.dock.set('Hub')                                                 -- hidden, logout, unload
+```
+
+A button dropped within 12 pixels of another's side snaps beside it (tops lined up, 4 pixels apart),
+or above/below it (left edges lined up). Positions are shared through `addons/linkui_buttons.txt`.
+Default row, bottom-left above the compass: Hub x 110, EB2 160, SB 210, Trust 260, DI 310.
 
 ## Tests
 
-`pip install lupa`, then from this folder: `python tests/run.py tests/test_linkui.lua`
+`pip install lupa`, then from this folder: `python tests/run.py tests/test_linkui.lua` and `python tests/run.py tests/test_buttons.lua`
 
 ## License
 
