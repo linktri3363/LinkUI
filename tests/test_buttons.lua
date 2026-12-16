@@ -19,7 +19,7 @@ local ui = require('linkui')
 local fails = 0
 local function check(cond, what, x) if not cond then fails = fails + 1; print('FAIL: ' .. what .. (x and ('  [' .. tostring(x) .. ']') or '')) else print('ok   ' .. what) end end
 
-check(ui.VERSION == '1.4.0', 'version')
+check(ui.VERSION == '1.4.1', 'version')
 check(ui.BUTTON_W == 46 and ui.BUTTON_H == 20, 'shared button size 46x20')
 -- centered label
 local pos = {x = 200, y = 300}
@@ -131,5 +131,19 @@ do
   -- old -9999 sentinel position means "use default"
   S.button = {x = -9999, y = -9999}; otb:refresh(); otb:hide(); otb:refresh()
   check(S.button.x == 510, 'sentinel position -> default')
+end
+
+-- launcher right-click
+do
+  local S, lefts, rights = {}, 0, 0
+  local o2 = ui.launcher{name = 'SM', label = 'SM', default_x = 560, pos = function() return S.b end, set_pos = function(p) S.b = p end,
+    on_click = function() lefts = lefts + 1 end, on_right = function() rights = rights + 1 end}
+  o2:refresh()
+  check(o2:mouse(4, 570, 750) == true and o2:mouse(5, 570, 750) == true, 'right-click swallowed')
+  check(rights == 1 and lefts == 0, 'right-click runs on_right only')
+  local o3 = ui.launcher{name = 'X3', label = 'X3', default_x = 900, pos = function() return S.c end, set_pos = function(p) S.c = p end}
+  o3:refresh()
+  check(o3:mouse(4, 910, 750) == true, 'no on_right: right-click on the button is still swallowed (no error)')
+  o2:hide(); o3:hide()
 end
 print(fails == 0 and 'ALL PASS' or (fails .. ' FAILED'))
