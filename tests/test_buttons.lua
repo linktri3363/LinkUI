@@ -19,7 +19,7 @@ local ui = require('linkui')
 local fails = 0
 local function check(cond, what, x) if not cond then fails = fails + 1; print('FAIL: ' .. what .. (x and ('  [' .. tostring(x) .. ']') or '')) else print('ok   ' .. what) end end
 
-check(ui.VERSION == '1.4.2', 'version')
+check(ui.VERSION == '1.4.3', 'version')
 check(ui.BUTTON_W == 46 and ui.BUTTON_H == 20, 'shared button size 46x20')
 -- centered label
 local pos = {x = 200, y = 300}
