@@ -52,6 +52,7 @@ In your render function, set texts and colors, then call `win:apply_visibility()
 | `win:add(..., {center = true})` | Center the label in its box, both ways (measured once Windower has drawn it) |
 | `ui.BUTTON_W`, `ui.BUTTON_H` | The size every launcher button uses (46 x 20) |
 | `ui.dock.set / snap / read` | Launcher buttons from different addons snap together (see below) |
+| `win:nav_focus / nav_move / nav_press / nav_first` | Controller navigation: a gold ring, moved with arrows, pressed with Enter (see below) |
 | `ui.launcher{...}` | A ready-made One-Touch Button: click, drag, hover, snapping, shown only in game (see below) |
 
 ## Launcher buttons
@@ -84,9 +85,27 @@ A new button starts at the end of the row your other buttons are in (wherever yo
 or above/below it (left edges lined up). Positions are shared through `addons/linkui_buttons.txt`.
 Default row, bottom-left above the compass: Hub x 110, EB2 160, SB 210, Trust 260, DI 310, Macro 360, BLU 410, Auto 460, Forge 510, SM 560, Warp 610.
 
+## Controller navigation
+
+A gold ring shows which widget is focused. LinkUI doesn't read keys on its own: one addon (the Hub)
+owns the controller and calls these, so a press never clicks in two addons at once.
+
+```lua
+win:nav_first()          -- ring on the top-left clickable widget
+win:nav_move('down')     -- 'up' / 'down' / 'left' / 'right': nearest clickable widget that way
+win:nav_press()          -- click it (its on_click)
+win:nav_focus('close')   -- ring on a widget by id (nil removes the ring)
+win:nav_focused()        -- the focused id
+```
+
+- Only widgets with `on_click` that are shown can be reached by moving. Left/right stays in the same row.
+- If the focused widget gets hidden, the ring moves to the nearest shown one. It follows the window when you drag it.
+- Window option `on_nav = function(dir, wdg) ... return true end` runs before a move: use it to scroll a list
+  when the ring reaches its top or bottom row.
+
 ## Tests
 
-`pip install lupa`, then from this folder: `python tests/run.py tests/test_linkui.lua` and `python tests/run.py tests/test_buttons.lua`
+`pip install lupa`, then from this folder: `python tests/run.py tests/test_linkui.lua` and `python tests/run.py tests/test_buttons.lua` and `python tests/run.py tests/test_nav.lua`
 
 ## License
 
